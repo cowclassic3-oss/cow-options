@@ -10,7 +10,7 @@
 <style>
 /* VOICE: a shipped in-game panel shown on a bench, plain notes beside it
    IDEA: the Cow list window and options page as the player will see them
-   PICTURE: the live /pcd list, ticking, with a fast-forward to watch a row come ready
+   PICTURE: the live /cowcd list, ticking, with a fast-forward to watch a row come ready
    COLOR and TYPE: Cow dark #181818 at 80%, theme accent, class colors, ready green; condensed sans like the game font
    LAYOUT: controls, then the window on a dark stage, then options page, then decisions */
 :root{color-scheme:dark;--bg:#0d0d13;--panel:#14141c;--line:#2c2c3e;--brand:#4A55B5;--brand2:#6B78E5;--soft:#A3ACFF;--text:#f0f0f8;--sub:#c4c4d6;--off:#3a3a52;--dim:#8a8aa0;--gold:#ffd100;--ready:#40ff59}
@@ -111,7 +111,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:24px 16px 36px}
 <p class="kick">Profession Cooldowns</p>
 <h1>Every alt's cooldowns, one glance.</h1>
 <p class="lead">Transmutes, Mooncloth, Salt Shaker, Dedicated Study and more, for every character on your account. A chime the moment one is ready, and a click to craft it.</p>
-<p class="cmd">Type <code>/pcd</code></p>
+<p class="cmd">Type <code>/cowcd</code> or <code>/ccd</code></p>
 </div>
 <div class="demo">
 <div class="ctl">
@@ -121,7 +121,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:24px 16px 36px}
 <div class="stage">
 <div class="toast" id="toast"></div>
 <div class="win" id="win"></div><div id="tt"></div>
-<div class="closed" id="closed">List closed. Type /pcd to open it.</div>
+<div class="closed" id="closed">List closed. Type /cowcd to open it.</div>
 <div class="chat" id="chat"></div>
 </div>
 <p class="note">Live preview with sample characters. Hover a row, tap a character to fold it, drag the corner to resize.</p>
@@ -134,7 +134,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:24px 16px 36px}
 <div class="f"><h3>Click to craft</h3><p>On the character you're on, click a ready cooldown to craft it. Missing materials? Chat names them before you waste the click.</p>
 <div class="try"><label><input type="checkbox" id="mats" checked> Bags have mats</label><label>Profession window <select id="prof"><option value="">Closed</option><option>Alchemy</option><option>Tailoring</option></select></label></div></div>
 <div class="f"><h3>Shows up where you want it</h3><p>Anywhere, only while resting in a city or inn, or everywhere but dungeons and raids. It steps aside in combat and comes back after.</p>
-<div class="try"><label>Show <select id="sw2"><option value="anywhere">Anywhere</option><option value="resting">While Resting</option><option value="world">Outside Instances</option></select></label><label>You are <select id="loc"><option value="world">Out in the world</option><option value="rest">In a city or inn</option><option value="inst">In a dungeon</option></select></label><button class="btn" id="pcd">/pcd</button></div></div>
+<div class="try"><label>Show <select id="sw2"><option value="anywhere">Anywhere</option><option value="resting">While Resting</option><option value="world">Outside Instances</option></select></label><label>You are <select id="loc"><option value="world">Out in the world</option><option value="rest">In a city or inn</option><option value="inst">In a dungeon</option></select></label><button class="btn" id="pcd">/cowcd</button></div></div>
 <div class="f"><h3>Sized to fit your UI</h3><p>Drag the corner to resize, minimize to the title bar, close with the X. Scale, font size, width, height and position are all yours, and it snaps to the pixel.</p></div>
 <div class="f"><h3>Light as air</h3><p>No polling and no work in combat. The list updates once a minute, only while it's open. One timer waits for the next cooldown, and nothing runs while the list is closed.</p></div>
 <div class="f"><h3>Track only what matters</h3><p>Right-click a cooldown you never use, like Snowmaster 9000, to stop tracking it on every character. Turn it back on any time.</p>
@@ -248,7 +248,7 @@ const PAGE=[
   T("chat","Chat Line","Names which cooldown is ready and who has it, in chat."),
   T("login","Login Summary","When you log in, tells you what came up while you were away.","renamed"),
   T("wait","Wait Out Combat","Holds the sound and chat line until your fight ends.")]],
- ["List",[{k:"showWhen",t:"w",name:"Show",tag:"new",desc:"Where the list shows by itself. Anywhere = open until you close it. Otherwise /pcd opens or closes it until you next arrive or leave."},
+ ["List",[{k:"showWhen",t:"w",name:"Show",tag:"new",desc:"Where the list shows by itself. Anywhere = open until you close it. Otherwise /cowcd opens or closes it until you next arrive or leave."},
   T("hideCombat","Hide in Combat","Hides the list while you fight. It comes back after."),
   T("readyOnly","Ready Only","Shows only cooldowns that are ready."),
   T("craft","Click to Craft","Click a ready cooldown on the character you're on to craft it. If materials are missing, chat says which.","new"),

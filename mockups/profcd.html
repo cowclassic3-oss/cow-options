@@ -10,7 +10,7 @@
 <style>
 /* VOICE: a shipped in-game panel shown on a bench, plain notes beside it
    IDEA: the Cow list window and options page as the player will see them
-   PICTURE: the live /pcd list, ticking, with a fast-forward to watch a row come ready
+   PICTURE: the live /cowcd list, ticking, with a fast-forward to watch a row come ready
    COLOR and TYPE: Cow dark #181818 at 80%, theme accent, class colors, ready green; condensed sans like the game font
    LAYOUT: controls, then the window on a dark stage, then options page, then decisions */
 :root{color-scheme:dark;--bg:#0d0d13;--panel:#14141c;--line:#2c2c3e;--brand:#4A55B5;--brand2:#6B78E5;--soft:#A3ACFF;--text:#f0f0f8;--sub:#c4c4d6;--off:#3a3a52;--dim:#8a8aa0;--gold:#ffd100;--ready:#40ff59}
@@ -91,13 +91,13 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 <div class="wrap">
 <div class="top"><span class="tag">Mockup for review, not shipped</span></div>
 <h1>Profession Cooldowns</h1>
-<p class="lead">The /pcd list as it would sit on your screen, with the changes the review council asked for. Close it with the X, a right-click on the title, or /pcd. Drag the corner grip to resize. Hover a row or the title. Fast-forward to watch a cooldown come ready.</p>
+<p class="lead">The /cowcd list as it would sit on your screen, with the changes the review council asked for. Close it with the X, a right-click on the title, or /cowcd. Drag the corner grip to resize. Hover a row or the title. Fast-forward to watch a cooldown come ready.</p>
 
 <div class="ctl">
 <button class="btn pri" id="ff">+1 hour</button>
 <button class="btn" id="ffd">+1 day</button>
 <button class="btn" id="rst">Reset</button>
-<button class="btn" id="pcd">/pcd</button>
+<button class="btn" id="pcd">/cowcd</button>
 <label><input type="checkbox" id="mats" checked> Bags have mats</label>
 <label>Profession window <select id="prof"><option value="">Closed</option><option>Alchemy</option><option>Tailoring</option></select></label>
 <label>Characters <select id="many"><option value="few">3</option><option value="many" selected>8</option></select></label>
@@ -110,7 +110,7 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 <div class="stage">
 <div class="toast" id="toast"></div>
 <div class="win" id="win"></div><div id="tt"></div>
-<div class="closed" id="closed">List closed. Type /pcd to open it.</div>
+<div class="closed" id="closed">List closed. Type /cowcd to open it.</div>
 <div class="chat" id="chat"></div>
 </div>
 <p class="note"><b style="color:var(--sub)">How often the numbers change:</b> once a minute, all rows together, at the moment the minute ticks over. Nothing runs while the list is closed, and nothing runs in combat. The chime doesn't depend on the list: one timer wakes at the exact moment the next cooldown is due. Sample characters; the game uses server time. Icons are the game's own; Dedicated Study and Snowmaster 9000 use stand-ins here, and in game each row shows the icon the client gives it.</p>
@@ -124,7 +124,7 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 <div class="q done"><b>Decided: gold title</b><p>Gold by default. The Title picker above is only for comparing; no option for it in the addon unless you want one.</p></div>
 <div class="q done"><b>Decided: sound off at first</b><p>Sound starts on None, matching the README. Players pick a sound to turn the chime on.</p></div>
 <div class="q done"><b>Decided: Remind Early</b><p>Slider under Alerts, Off to 6 hours, default Off. The line says "Soon:" instead of "Ready:" when it fires early.</p></div>
-<div class="q done"><b>Decided: Show dropdown</b><p>Anywhere, While Resting, Outside Instances. Try it with "You are" and /pcd above. /pcd and the X override it until you next arrive or leave. When One Is Ready is left out. Also left out: Mouseover (needs polling), Never (closing does that), combat (Hide in Combat covers it), group, mounted and target.</p></div>
+<div class="q done"><b>Decided: Show dropdown</b><p>Anywhere, While Resting, Outside Instances. Try it with "You are" and /cowcd above. /cowcd and the X override it until you next arrive or leave. When One Is Ready is left out. Also left out: Mouseover (needs polling), Never (closing does that), combat (Hide in Combat covers it), group, mounted and target.</p></div>
 <div class="q done"><b>Decided: Current Character Only</b><p>Switch, off by default. On: you only hear a cooldown when you're on the character who has it, including at login on that alt ("Ready while you were away: Transmute"). The others still show in the list. Saved for the whole account.</p></div>
 <div class="q"><b>Click to craft (try it on Poohc Cat's ready rows)</b><p>Left-click a ready cooldown on the character you're on. Dedicated Study, Salt Shaker and Snowmaster go in one click. Transmute and Mooncloth: the first click opens Alchemy or Tailoring, the next crafts; with Alchemy left open, each transmute click crafts at once. Missing mats stop the craft and chat names them; untick "Bags have mats" to see it. A click makes the last transmute that character made. Not in combat. Needs an in-game check before it's built.</p></div>
 <div class="q"><b>Stop tracking a cooldown</b><p>Right-click a row to stop tracking that cooldown on every character (say, Snowmaster 9000). Turn it back on under Cooldowns in the options, which lists every cooldown, including ones you've never had. Its saved times come back, and an old ready time doesn't chime. While it's off it costs nothing: it isn't read and isn't listened for.</p></div>
@@ -232,7 +232,7 @@ const PAGE=[
   T("chat","Chat Line","Names which cooldown is ready and who has it, in chat."),
   T("login","Login Summary","When you log in, tells you what came up while you were away.","renamed"),
   T("wait","Wait Out Combat","Holds the sound and chat line until your fight ends.")]],
- ["List",[{k:"showWhen",t:"w",name:"Show",tag:"new",desc:"Where the list shows by itself. Anywhere = open until you close it. Otherwise /pcd opens or closes it until you next arrive or leave."},
+ ["List",[{k:"showWhen",t:"w",name:"Show",tag:"new",desc:"Where the list shows by itself. Anywhere = open until you close it. Otherwise /cowcd opens or closes it until you next arrive or leave."},
   T("hideCombat","Hide in Combat","Hides the list while you fight. It comes back after."),
   T("readyOnly","Ready Only","Shows only cooldowns that are ready."),
   T("craft","Click to Craft","Click a ready cooldown on the character you're on to craft it. If materials are missing, chat says which.","new"),
