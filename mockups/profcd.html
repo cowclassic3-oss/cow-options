@@ -68,6 +68,7 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 .dis{opacity:.45;pointer-events:none}
 .dec{display:grid;gap:10px}
 .q{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.q.done{border-color:#2f5a2a}.q.done b{color:#b4f08a}
 .q b{display:block;margin-bottom:2px}.q p{margin:0;color:var(--sub);font-size:14px}
 .note{color:var(--dim);font-size:13px;margin-top:10px}
 </style>
@@ -94,7 +95,7 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 <div class="closed" id="closed">List closed. Type /pcd to open it.</div>
 <div class="chat" id="chat"></div>
 </div>
-<p class="note">Sample characters. Times are in your local clock; the game uses server time. The list redraws once a minute and only while it's open.</p>
+<p class="note"><b style="color:var(--sub)">How often the numbers change:</b> once a minute, all rows together, at the moment the minute ticks over. Nothing runs while the list is closed, and nothing runs in combat. The chime doesn't depend on the list: one timer wakes at the exact moment the next cooldown is due. Sample characters; the game uses server time.</p>
 
 <h2>Options page (/cow, Profession Cooldowns)</h2>
 <div class="opt" id="opt"></div>
@@ -102,12 +103,12 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 
 <h2>Your call</h2>
 <div class="dec">
-<div class="q"><b>1. Title colour</b><p>Your screenshot has a gold title. Other Cow panels use the theme colour. Try both with the Title picker above.</p></div>
-<div class="q"><b>2. Sound on or off at first</b><p>The README says sounds stay quiet until you turn them on, so this mockup starts the Sound picker on None. The chime is the main point of the module, so an exception may be worth it.</p></div>
-<div class="q"><b>3. Remind Early</b><p>New slider: sounds up to 6 hours before a cooldown is ready, so you can log over to the alt in time. Default 0.</p></div>
-<div class="q"><b>4. Show dropdown</b><p>New, from EllesmereUI's list: Anywhere, While Resting, Outside Instances. Try it with "You are" and /pcd above. Left out: Mouseover (needs polling), Never (closing does that), combat (Hide in Combat covers it), group, mounted and target (no use for a profession list). The council split on one more entry, When One Is Ready: it costs nothing to run, but with a few alts something is nearly always ready, so it acts like Anywhere. Want it?</p></div>
-<div class="q"><b>5. Current Character Only</b><p>New switch, off by default. On: you only hear a cooldown when you're on the character who has it, including at login on that alt ("Ready while you were away: Transmute"). The others still show in the list. Saved for the whole account, so one profile can't silence another character's alert.</p></div>
-<div class="q"><b>6. Later</b><p>Soonest cooldowns in the Cow minimap tooltip; shift-click a row to link it; your character first when grouped.</p></div>
+<div class="q done"><b>Decided: gold title</b><p>Gold by default. The Title picker above is only for comparing; no option for it in the addon unless you want one.</p></div>
+<div class="q done"><b>Decided: sound off at first</b><p>Sound starts on None, matching the README. Players pick a sound to turn the chime on.</p></div>
+<div class="q done"><b>Decided: Remind Early</b><p>Slider under Alerts, Off to 6 hours, default Off. The line says "Soon:" instead of "Ready:" when it fires early.</p></div>
+<div class="q"><b>Show dropdown</b><p>New, from EllesmereUI's list: Anywhere, While Resting, Outside Instances. Try it with "You are" and /pcd above. Left out: Mouseover (needs polling), Never (closing does that), combat (Hide in Combat covers it), group, mounted and target (no use for a profession list). The council split on one more entry, When One Is Ready: it costs nothing to run, but with a few alts something is nearly always ready, so it acts like Anywhere. Want it?</p></div>
+<div class="q"><b>Current Character Only</b><p>New switch, off by default. On: you only hear a cooldown when you're on the character who has it, including at login on that alt ("Ready while you were away: Transmute"). The others still show in the list. Saved for the whole account, so one profile can't silence another character's alert.</p></div>
+<div class="q"><b>Later</b><p>Soonest cooldowns in the Cow minimap tooltip; shift-click a row to link it; your character first when grouped.</p></div>
 </div>
 </div>
 
