@@ -36,6 +36,11 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 .ttl{color:var(--title)}.cnt{color:var(--dim);font-size:.92em}
 .row{display:flex;align-items:center;gap:4px;height:calc(var(--fs,12px) + 6px);min-height:18px;padding:0 6px;position:relative}
 .row:hover{background:rgba(255,255,255,.06)}
+.row.ind{padding-left:calc(var(--fs,12px) + 10px)}
+.row.far .tm,.row.far .nm,.gh .tm.far{color:#8a8aa0}
+.gh{display:flex;align-items:center;gap:4px;height:calc(var(--fs,12px) + 8px);padding:0 6px;margin-top:calc(var(--fs,12px) / 2);font-size:calc(var(--fs,12px) + 1px);cursor:pointer}
+.gh:first-child{margin-top:2px}.gh:hover{background:rgba(255,255,255,.06)}
+.gh .nm{display:flex;align-items:center;gap:4px}.gh .tm{font-size:var(--fs,12px);color:#b8b8c4}
 .ic{width:calc(var(--fs,12px) + 2px);height:calc(var(--fs,12px) + 2px);flex:none;border-radius:2px;display:grid;place-items:center;outline:1px solid #000}
 .ic svg{width:80%;height:80%}
 .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e8e8ee}
@@ -92,6 +97,8 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 <button class="btn" id="ffd">+1 day</button>
 <button class="btn" id="rst">Reset</button>
 <button class="btn" id="pcd">/pcd</button>
+<label>Characters <select id="many"><option value="few">3</option><option value="many" selected>8</option></select></label>
+<label>Sort By <select id="sb"><option value="char">Character</option><option value="cd">Cooldown</option><option value="soon">Soonest First</option></select></label>
 <label>You are <select id="loc"><option value="world">Out in the world</option><option value="rest">Resting in a city or inn</option><option value="inst">In a dungeon</option></select></label>
 <label>Title <select id="tc"><option value="accent">Theme color</option><option value="gold" selected>Gold</option></select></label>
 <label>Theme <select id="acc"><option value="#A3ACFF">Periwinkle</option><option value="#FF8080">Crimson</option><option value="#74EBBB">Emerald</option><option value="#86DEFF">Ice</option></select></label>
@@ -125,7 +132,7 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 <script>
 {
 const $=id=>document.getElementById(id);
-const CLS={DRUID:"#FF7C0A",WARLOCK:"#8788EE",MAGE:"#3FC7EB",PRIEST:"#FFFFFF"};
+const CLS={DRUID:"#FF7C0A",WARLOCK:"#8788EE",MAGE:"#3FC7EB",PRIEST:"#FFFFFF",WARRIOR:"#C69B6D",ROGUE:"#FFF468",PALADIN:"#F48CBA",HUNTER:"#AAD372"};
 const SVG={
 flask:'<svg viewBox="0 0 16 16"><path d="M6 1h4v1H9v4l4 7c.5 1-.2 2-1 2H4c-.8 0-1.5-1-1-2l4-7V2H6z" fill="#e9d36b"/><path d="M4.5 11h7l1 2c.3.6 0 1-.6 1H4.1c-.6 0-.9-.4-.6-1z" fill="#c03a2b"/></svg>',
 cloth:'<svg viewBox="0 0 16 16"><path d="M2 4c3-2 9-2 12 0v8c-3 2-9 2-12 0z" fill="#d8dcf0"/><path d="M2 7c3 2 9 2 12 0" stroke="#8890b8" fill="none"/></svg>',
@@ -142,15 +149,35 @@ const START=[
  {who:"Moocow",cls:"MAGE",cd:"Transmute",ic:"flask",left:41*60,full:47*H},
  {who:"Moocow",cls:"MAGE",cd:"Snowmaster 9000",ic:"snow",left:7*H+12*60,full:24*H},
  {who:"Moocow",cls:"MAGE",cd:"Dedicated Study",ic:"book",left:19*H+4*60,full:23*H}];
-const OPT={off:{},height:0,x:0,y:0,min:false,showWhen:"anywhere",mine:false,shown:true,sound:"None",early:0,chat:true,login:true,wait:true,readyOnly:false,byChar:false,hideCombat:true,scale:1,fs:12,width:240,char:"Poohc Fake",show:{}};
+const MORE=[
+ {who:"Poohc Cat",cls:"DRUID",cd:"Mooncloth",ic:"cloth",left:5*H+2*60,full:95*H},
+ {who:"Poohc Cat",cls:"DRUID",cd:"Salt Shaker",ic:"salt",left:2*D+14*H,full:71*H},
+ {who:"Moocow",cls:"MAGE",cd:"Mooncloth",ic:"cloth",left:3*D+2*H,full:95*H},
+ {who:"Poohc Fake",cls:"WARLOCK",cd:"Transmute",ic:"flask",left:20*H,full:47*H},
+ {who:"Poohc Fake",cls:"WARLOCK",cd:"Dedicated Study",ic:"book",left:22*H+10*60,full:23*H},
+ {who:"Bankmoo",cls:"PRIEST",cd:"Mooncloth",ic:"cloth",left:0,full:95*H},
+ {who:"Bankmoo",cls:"PRIEST",cd:"Dedicated Study",ic:"book",left:9*H+40*60,full:23*H},
+ {who:"Bankmoo",cls:"PRIEST",cd:"Transmute",ic:"flask",left:D+6*H,full:47*H},
+ {who:"Hornbrew",cls:"WARRIOR",cd:"Transmute",ic:"flask",left:0,full:47*H},
+ {who:"Hornbrew",cls:"WARRIOR",cd:"Salt Shaker",ic:"salt",left:12*H+15*60,full:71*H},
+ {who:"Hornbrew",cls:"WARRIOR",cd:"Snowmaster 9000",ic:"snow",left:20*H+51*60,full:24*H},
+ {who:"Cowlick",cls:"ROGUE",cd:"Dedicated Study",ic:"book",left:4*H+18*60,full:23*H},
+ {who:"Cowlick",cls:"ROGUE",cd:"Transmute",ic:"flask",left:D+22*H,full:47*H},
+ {who:"Shadowmoo",cls:"PALADIN",cd:"Mooncloth",ic:"cloth",left:D+3*H,full:95*H},
+ {who:"Shadowmoo",cls:"PALADIN",cd:"Dedicated Study",ic:"book",left:D+5*H,full:23*H},
+ {who:"Shadowmoo",cls:"PALADIN",cd:"Transmute",ic:"flask",left:2*D,full:47*H},
+ {who:"Milkdud",cls:"HUNTER",cd:"Transmute",ic:"flask",left:2*D+9*H,full:47*H},
+ {who:"Milkdud",cls:"HUNTER",cd:"Salt Shaker",ic:"salt",left:2*D+20*H,full:71*H},
+ {who:"Milkdud",cls:"HUNTER",cd:"Dedicated Study",ic:"book",left:3*D,full:23*H}];
+const OPT={off:{},height:0,x:0,y:0,min:false,showWhen:"anywhere",mine:false,shown:true,sound:"None",early:0,chat:true,login:true,wait:true,readyOnly:false,sortBy:"char",folds:{charShadowmoo:true,charMilkdud:true},hideCombat:true,scale:1,fs:12,width:240,char:"Poohc Fake",show:{}};
 let peek=null,lastCond=null;
 function cond(){const l=$("loc").value;return OPT.showWhen==="resting"?l==="rest":l!=="inst"}
 function isOpen(){if(OPT.showWhen==="anywhere")return OPT.shown;const c=cond();if(c!==lastCond){lastCond=c;peek=null}return peek!==null?peek:c}
 let cds,t0=Date.now(),off=0,lines=[];
 const now=()=>Math.floor((Date.now()-t0)/1000)+off;
-function reset(){const n=now();cds=START.map(c=>({...c,ready:n+c.left,told:c.left<=0}));lines=[];draw()}
+function reset(){const n=now();cds=($("many").value==="many"?START.concat(MORE):START).map(c=>({...c,ready:n+c.left,told:c.left<=0}));lines=[];draw()}
 function fmt(s){if(s<=0)return"Ready";const m=Math.ceil(s/60),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;
- return d?`${d}d ${h}h ${mm}m`:h?`${h}h ${mm}m`:`${mm}m`}
+ const z=v=>v<10?"0"+v:v;return d?`${d}d ${z(h)}h`:h?`${h}h ${z(mm)}m`:`${mm}m`}
 function at(s){const t=new Date(Date.now()+(s)*1000);return t.toLocaleDateString(undefined,{weekday:"short"})+" "+t.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"})}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2600)}
@@ -168,14 +195,27 @@ function draw(){check();const n=now(),w=$("win");
  w.style.setProperty("--w",OPT.width+"px");w.style.setProperty("--s",OPT.scale);w.style.setProperty("--fs",OPT.fs+"px");
  w.style.setProperty("--title",$("tc").value==="gold"?"var(--gold)":$("acc").value);
  let list=cds.filter(c=>!OPT.off[c.cd]&&OPT.show[c.who]!==false&&(!OPT.readyOnly||c.ready<=n));
- list.sort(OPT.byChar?(a,b)=>(a.who===b.who?a.ready-b.ready:a.who<b.who?-1:1):(a,b)=>a.ready-b.ready||(a.who<b.who?-1:1));
+ const ME="Poohc Cat",soon=(a,b)=>a.ready-b.ready||(a.who<b.who?-1:1);
  const rd=list.filter(c=>c.ready<=n).length;
+ const groups=[];
+ if(OPT.sortBy==="soon")list.sort(soon);
+ else{const by=OPT.sortBy==="char"?"who":"cd",m=new Map();for(const c of list){if(!m.has(c[by]))m.set(c[by],[]);m.get(c[by]).push(c)}
+  for(const [k,arr] of m){arr.sort(soon);groups.push({k,arr,first:arr[0]})}
+  groups.sort(OPT.sortBy==="char"?(a,b)=>(a.k===ME?-1:b.k===ME?1:a.k<b.k?-1:1):(a,b)=>a.first.ready-b.first.ready||(a.k<b.k?-1:1))}
  const ic={min:'<svg viewBox="0 0 16 16"><rect x="2" y="7" width="12" height="2" fill="currentColor"/></svg>',x:'<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg>'};
  let h=`<div class="hd" data-tip="<b>Profession Cooldowns</b>Drag to move. Right-click to close."><span class="ttl">Profession Cooldowns</span><span class="cnt">${rd?rd+" ready":""}</span><button class="hb" id="bmin" aria-label="Minimize">${ic.min}</button><button class="hb" id="bx" aria-label="Close">${ic.x}</button></div><div class="body" style="${OPT.height?`height:${OPT.height}px`:""}">`;
  if(!list.length)h+=`<div class="empty">${OPT.readyOnly?"Nothing ready.":"Nothing tracked yet. Log in on each crafter and open a profession."}</div>`;
- for(const c of list){const l=c.ready-n;
+ const row=(c,label,ind)=>{const l=c.ready-n;
   const tip=`<b>${esc(c.cd)}</b><span style='color:${CLS[c.cls]}'>${esc(c.who)}</span><br>${l>0?"<span>Ready at</span> "+at(l):"<span>Ready since</span> "+at(l)}<br><span>Right-click to stop tracking.</span>`;
-  h+=`<div class="row" data-cd="${esc(c.cd)}" data-tip="${tip}"><span class="ic" style="background:${BG[c.ic]}">${SVG[c.ic]}</span><span class="nm"><span style="color:${CLS[c.cls]}">${esc(c.who)}</span>: ${esc(c.cd)}</span><span class="tm${l<=0?" r":""}">${fmt(l)}</span></div>`}
+  return `<div class="row${ind?" ind":""}${l>=D?" far":""}" data-cd="${esc(c.cd)}" data-tip="${tip}">${label}<span class="tm${l<=0?" r":""}">${fmt(l)}</span></div>`};
+ const icon=c=>`<span class="ic" style="background:${BG[c.ic]}">${SVG[c.ic]}</span>`;
+ const who=c=>`<span style="color:${CLS[c.cls]}">${esc(c.who)}</span>`;
+ if(OPT.sortBy==="soon")for(const c of list)h+=row(c,`${icon(c)}<span class="nm">${who(c)}: ${esc(c.cd)}</span>`);
+ else for(const g of groups){const nr=g.arr.filter(c=>c.ready<=n).length,f=OPT.folds[OPT.sortBy+g.k];
+  const sum=nr?`${nr} ready`:fmt(g.first.ready-n);
+  const name=OPT.sortBy==="char"?`<span style="color:${CLS[g.first.cls]}">${esc(g.k)}</span>`:`${icon(g.first)}<span>${esc(g.k)}</span>`;
+  h+=`<div class="gh${f?" fold":""}" data-g="${esc(OPT.sortBy+g.k)}" data-tip="<b>${esc(g.k)}</b>Click to fold or open."><span class="nm">${f?"\u25B8 ":""}${name}</span><span class="tm${nr?" r":""}${!nr&&g.first.ready-n>=D?" far":""}">${sum}</span></div>`;
+  if(!f)for(const c of g.arr)h+=row(c,OPT.sortBy==="char"?`${icon(c)}<span class="nm">${esc(c.cd)}</span>`:`<span class="nm">${who(c)}</span>`,true)}
  const keep=w.querySelector(".body")?.scrollTop||0;
  w.classList.toggle("min",OPT.min);w.style.translate=`${OPT.x}px ${-OPT.y}px`;
  w.innerHTML=h+'</div><div class="pad"></div><div class="grip" title="Drag to resize"><i style="right:2px;bottom:2px"></i><i style="right:6px;bottom:2px"></i><i style="right:2px;bottom:6px"></i></div>';
@@ -194,7 +234,7 @@ const PAGE=[
  ["List",[{k:"showWhen",t:"w",name:"Show",tag:"new",desc:"Where the list shows by itself. Anywhere = open until you close it. Otherwise /pcd opens or closes it until you next arrive or leave."},
   T("hideCombat","Hide in Combat","Hides the list while you fight. It comes back after."),
   T("readyOnly","Ready Only","Shows only cooldowns that are ready."),
-  T("byChar","Group by Character","Keeps each character's cooldowns together. Off = the soonest first.")]],
+  {k:"sortBy",t:"y",name:"Sort By",tag:"new",desc:"Character = each character's cooldowns under their name. Cooldown = each cooldown with the characters who have it. Soonest First = one list, the next one ready on top."}]],
  ["Characters",[{k:"char",t:"c",name:"Character",desc:"Pick a character to hide from the list or forget."},
   {k:"showc",t:"t",name:"Show in List",desc:"Off = this character's cooldowns leave the list and make no sound.",tag:"renamed"},
   {k:"forget",t:"b",name:"Forget",desc:"Deletes this character's saved cooldowns. It comes back the next time you log in on it."}]],
@@ -214,6 +254,7 @@ function page(){let h="";
    if(o.t==="t")h+=`<div class="o${val(o)?" on":""}" data-k="${o.k}"><span class="sw"></span>${o.name}${tag}${d}</div>`;
    else if(o.t==="s")h+=`<div class="o">${o.name}${tag} <select data-k="${o.k}">${SOUNDS.map(s=>`<option${s===OPT.sound?" selected":""}>${s}</option>`).join("")}</select>${d}</div>`;
    else if(o.t==="w")h+=`<div class="o">${o.name}${tag} <select data-k="showWhen">${[["anywhere","Anywhere"],["resting","While Resting"],["world","Outside Instances"]].map(([v,l])=>`<option value="${v}"${v===OPT.showWhen?" selected":""}>${l}</option>`).join("")}</select>${d}</div>`;
+   else if(o.t==="y")h+=`<div class="o">${o.name}${tag} <select data-k="sortBy">${[["char","Character"],["cd","Cooldown"],["soon","Soonest First"]].map(([v,l])=>`<option value="${v}"${v===OPT.sortBy?" selected":""}>${l}</option>`).join("")}</select>${d}</div>`;
    else if(o.t==="c")h+=`<div class="o">${o.name} <select data-k="char">${[...new Set(cds.map(c=>c.who))].map(s=>`<option${s===OPT.char?" selected":""}>${esc(s)}</option>`).join("")}</select>${d}</div>`;
    else if(o.t==="b")h+=`<div class="o"><button class="btn" data-b="forget">${o.name}</button>${d}</div>`;
    else h+=`<div class="o">${o.name}${tag} <input type="range" data-k="${o.k}" min="${o.min}" max="${o.max}" step="${o.step}" value="${val(o)}"><span class="v">${shown(o)}</span>${d}</div>`}
@@ -228,13 +269,13 @@ $("opt").addEventListener("click",e=>{const b=e.target.closest("[data-b]");
  if(k==="showc")OPT.show[OPT.char]=OPT.show[OPT.char]===false;else OPT[k]=!OPT[k];page();draw()});
 $("opt").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;
  if(e.target.type==="range"){OPT[k]=+e.target.value;e.target.nextElementSibling.textContent=shown({k,unit:PAGE.flatMap(s=>s[1]).find(o=>o.k===k).unit});draw();return}
- OPT[k]=e.target.value;if(k==="showWhen"){peek=null;lastCond=null}if(k==="sound"&&OPT.sound!=="None")toast("♪ "+OPT.sound);page();draw()});
+ OPT[k]=e.target.value;if(k==="sortBy")$("sb").value=OPT.sortBy;if(k==="showWhen"){peek=null;lastCond=null}if(k==="sound"&&OPT.sound!=="None")toast("♪ "+OPT.sound);page();draw()});
 $("ff").onclick=()=>{off+=H;draw()};$("ffd").onclick=()=>{off+=D;draw()};
 $("rst").onclick=()=>{off=0;t0=Date.now();reset();page()};
-$("tc").onchange=draw;$("loc").onchange=draw;
+$("tc").onchange=draw;$("many").onchange=()=>{reset();page()};$("sb").onchange=()=>{OPT.sortBy=$("sb").value;page();draw()};$("loc").onchange=draw;
 $("pcd").onclick=()=>{const o=isOpen();if(OPT.showWhen==="anywhere")OPT.shown=!o;else peek=!o;draw()};
 const W=$("win"),TT=$("tt"),ST=document.querySelector(".stage");
-W.addEventListener("click",e=>{if(e.target.closest("#bx")){$("pcd").click()}else if(e.target.closest("#bmin")){OPT.min=!OPT.min;draw()}});
+W.addEventListener("click",e=>{const g=e.target.closest(".gh");if(g){OPT.folds[g.dataset.g]=!OPT.folds[g.dataset.g];TT.style.display="none";draw();return}if(e.target.closest("#bx")){$("pcd").click()}else if(e.target.closest("#bmin")){OPT.min=!OPT.min;draw()}});
 W.addEventListener("mouseover",e=>{const t=e.target.closest("[data-tip]");if(!t||e.target.closest(".hb")){TT.style.display="none";return}
  TT.innerHTML=t.dataset.tip;TT.style.display="block";const sr=ST.getBoundingClientRect(),wr=W.getBoundingClientRect(),tr=t.getBoundingClientRect();
  let left=wr.right-sr.left+8;if(left+TT.offsetWidth>sr.width)left=Math.max(4,wr.left-sr.left-TT.offsetWidth-8);
