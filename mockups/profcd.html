@@ -11,7 +11,7 @@
 /* VOICE: a shipped in-game panel shown on a bench, plain notes beside it
    IDEA: the Cow list window and options page as the player will see them
    PICTURE: the live /pcd list, ticking, with a fast-forward to watch a row come ready
-   COLOUR and TYPE: Cow dark #181818 at 80%, theme accent, class colours, ready green; condensed sans like the game font
+   COLOR and TYPE: Cow dark #181818 at 80%, theme accent, class colors, ready green; condensed sans like the game font
    LAYOUT: controls, then the window on a dark stage, then options page, then decisions */
 :root{color-scheme:dark;--bg:#0d0d13;--panel:#14141c;--line:#2c2c3e;--brand:#4A55B5;--brand2:#6B78E5;--soft:#A3ACFF;--text:#f0f0f8;--sub:#c4c4d6;--off:#3a3a52;--dim:#8a8aa0;--gold:#ffd100;--ready:#40ff59}
 :root[data-theme=light]{color-scheme:dark}
@@ -30,8 +30,8 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 .btn{cursor:pointer}.btn:hover{border-color:var(--brand2)}.btn.pri{background:var(--brand);border-color:var(--brand)}
 .stage{background:#060609 radial-gradient(ellipse at 30% 0%,#1d2233 0,#060609 70%);border-radius:12px;padding:28px 14px 22px;position:relative;min-height:230px;display:flex;justify-content:center;align-items:flex-start;gap:18px;flex-wrap:wrap}
 .toast{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:#1b1f45;border:1px solid var(--brand2);border-radius:8px;padding:5px 12px;font-size:13px;display:none;white-space:nowrap;z-index:3}
-.win{font-family:"Roboto Condensed","Arial Narrow",sans-serif;background:rgba(24,24,24,.8);outline:1px solid #000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);width:var(--w,240px);transform:scale(var(--s,1));transform-origin:top center;font-size:var(--fs,12px)}
-.hd{display:flex;justify-content:space-between;align-items:center;height:calc(var(--fs,12px) + 12px);padding:0 6px;cursor:move;position:relative}
+.win{position:relative;font-family:"Roboto Condensed","Arial Narrow",sans-serif;background:rgba(24,24,24,.8);outline:1px solid #000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);width:var(--w,240px);transform:scale(var(--s,1));transform-origin:top center;font-size:var(--fs,12px)}
+.hd{display:flex;gap:4px;align-items:center;height:calc(var(--fs,12px) + 12px);padding:0 6px;cursor:move;position:relative}
 .hd:hover{background:rgba(255,255,255,.06)}
 .ttl{color:var(--title)}.cnt{color:var(--dim);font-size:.92em}
 .row{display:flex;align-items:center;gap:4px;height:calc(var(--fs,12px) + 6px);min-height:18px;padding:0 6px;position:relative}
@@ -42,11 +42,19 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 .tm{flex:none;white-space:nowrap;color:#e8e8ee;font-variant-numeric:tabular-nums}
 .tm.r{color:var(--ready)}
 .empty{color:var(--dim);padding:2px 6px 4px;font-size:.92em}
-.pad{height:6px}
+.pad{height:9px}
+.ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb{flex:none;width:calc(var(--fs,12px) + 6px);height:calc(var(--fs,12px) + 6px);display:grid;place-items:center;border:0;background:none;padding:0;cursor:pointer;color:#e8e8ee}
+.hb svg{width:62%;height:62%}.hb:hover{color:var(--title)}
+.body{overflow-y:auto;scrollbar-width:none}.body::-webkit-scrollbar{display:none}
+.grip{position:absolute;right:0;bottom:0;width:12px;height:9px;cursor:nwse-resize;touch-action:none}
+.grip i{position:absolute;width:3px;height:3px;border-radius:50%;background:#8a8aa0}
+.grip:hover i{background:var(--title)}
+.win.min .body,.win.min .grip,.win.min .pad{display:none}
+#tt{position:absolute;background:#0b0b10;border:1px solid #3c3c50;border-radius:3px;padding:6px 8px;font:12px/1.45 "Roboto Condensed",sans-serif;white-space:nowrap;display:none;z-index:6;color:#fff;pointer-events:none}
+#tt b{color:var(--gold);font-weight:600;display:block}#tt span{color:#9a9aa8}
 .tip{position:absolute;left:calc(100% + 8px);top:0;background:#0b0b10;border:1px solid #3c3c50;border-radius:3px;padding:6px 8px;font:12px/1.45 "Roboto Condensed",sans-serif;white-space:nowrap;display:none;z-index:4;color:#fff}
 .tip b{color:var(--gold);font-weight:600;display:block}.tip span{color:#9a9aa8}
-.hd:hover .tip,.row:hover .tip{display:block}
-@media(max-width:560px){.tip{left:auto;right:0;top:100%}}
 .closed{display:none;color:#666;font:13px "Roboto Condensed",sans-serif;padding:20px 0;width:240px;text-align:center}
 .chat{font-family:"Roboto Condensed",sans-serif;font-size:13px;background:rgba(0,0,0,.45);border-radius:4px;padding:6px 8px;width:min(100%,420px);align-self:flex-end;min-height:62px}
 .chat div{color:#fff}.chat .cw{color:#ff3333}.chat .ab{color:var(--soft)}
@@ -77,7 +85,7 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 <div class="wrap">
 <div class="top"><span class="tag">Mockup for review, not shipped</span></div>
 <h1>Profession Cooldowns</h1>
-<p class="lead">The /pcd list as it would sit on your screen, with the changes the review council asked for. Right-click the title or press /pcd to close it. Hover a row or the title. Fast-forward to watch a cooldown come ready.</p>
+<p class="lead">The /pcd list as it would sit on your screen, with the changes the review council asked for. Close it with the X, a right-click on the title, or /pcd. Drag the corner grip to resize. Hover a row or the title. Fast-forward to watch a cooldown come ready.</p>
 
 <div class="ctl">
 <button class="btn pri" id="ff">+1 hour</button>
@@ -85,13 +93,13 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 <button class="btn" id="rst">Reset</button>
 <button class="btn" id="pcd">/pcd</button>
 <label>You are <select id="loc"><option value="world">Out in the world</option><option value="rest">Resting in a city or inn</option><option value="inst">In a dungeon</option></select></label>
-<label>Title <select id="tc"><option value="accent">Theme colour</option><option value="gold" selected>Gold</option></select></label>
+<label>Title <select id="tc"><option value="accent">Theme color</option><option value="gold" selected>Gold</option></select></label>
 <label>Theme <select id="acc"><option value="#A3ACFF">Periwinkle</option><option value="#FF8080">Crimson</option><option value="#74EBBB">Emerald</option><option value="#86DEFF">Ice</option></select></label>
 </div>
 
 <div class="stage">
 <div class="toast" id="toast"></div>
-<div class="win" id="win"></div>
+<div class="win" id="win"></div><div id="tt"></div>
 <div class="closed" id="closed">List closed. Type /pcd to open it.</div>
 <div class="chat" id="chat"></div>
 </div>
@@ -106,8 +114,9 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 <div class="q done"><b>Decided: gold title</b><p>Gold by default. The Title picker above is only for comparing; no option for it in the addon unless you want one.</p></div>
 <div class="q done"><b>Decided: sound off at first</b><p>Sound starts on None, matching the README. Players pick a sound to turn the chime on.</p></div>
 <div class="q done"><b>Decided: Remind Early</b><p>Slider under Alerts, Off to 6 hours, default Off. The line says "Soon:" instead of "Ready:" when it fires early.</p></div>
-<div class="q"><b>Show dropdown</b><p>New, from EllesmereUI's list: Anywhere, While Resting, Outside Instances. Try it with "You are" and /pcd above. Left out: Mouseover (needs polling), Never (closing does that), combat (Hide in Combat covers it), group, mounted and target (no use for a profession list). The council split on one more entry, When One Is Ready: it costs nothing to run, but with a few alts something is nearly always ready, so it acts like Anywhere. Want it?</p></div>
-<div class="q"><b>Current Character Only</b><p>New switch, off by default. On: you only hear a cooldown when you're on the character who has it, including at login on that alt ("Ready while you were away: Transmute"). The others still show in the list. Saved for the whole account, so one profile can't silence another character's alert.</p></div>
+<div class="q done"><b>Decided: Show dropdown</b><p>Anywhere, While Resting, Outside Instances. Try it with "You are" and /pcd above. /pcd and the X override it until you next arrive or leave. When One Is Ready is left out. Also left out: Mouseover (needs polling), Never (closing does that), combat (Hide in Combat covers it), group, mounted and target.</p></div>
+<div class="q done"><b>Decided: Current Character Only</b><p>Switch, off by default. On: you only hear a cooldown when you're on the character who has it, including at login on that alt ("Ready while you were away: Transmute"). The others still show in the list. Saved for the whole account.</p></div>
+<div class="q"><b>Window controls, like your other Cow windows</b><p>Close X and minimize in the title bar, a resize grip in the bottom-right corner, and Width, Height, X Offset and Y Offset under Window. Minimize keeps the title and the "ready" count. Height on Fit grows with the list; drag the grip or set a height to scroll with the mouse wheel. All of it is saved. Try the grip, the minus and the X above.</p></div>
 <div class="q"><b>Later</b><p>Soonest cooldowns in the Cow minimap tooltip; shift-click a row to link it; your character first when grouped.</p></div>
 </div>
 </div>
@@ -130,7 +139,7 @@ const START=[
  {who:"Poohc Fake",cls:"WARLOCK",cd:"Salt Shaker",ic:"salt",left:16*H+37*60,full:71*H},
  {who:"Moocow",cls:"MAGE",cd:"Transmute",ic:"flask",left:41*60,full:47*H},
  {who:"Moocow",cls:"MAGE",cd:"Dedicated Study",ic:"book",left:19*H+4*60,full:23*H}];
-const OPT={showWhen:"anywhere",mine:false,shown:true,sound:"None",early:0,chat:true,login:true,wait:true,readyOnly:false,byChar:false,hideCombat:true,scale:1,fs:12,width:240,char:"Poohc Fake",show:{}};
+const OPT={height:0,x:0,y:0,min:false,showWhen:"anywhere",mine:false,shown:true,sound:"None",early:0,chat:true,login:true,wait:true,readyOnly:false,byChar:false,hideCombat:true,scale:1,fs:12,width:240,char:"Poohc Fake",show:{}};
 let peek=null,lastCond=null;
 function cond(){const l=$("loc").value;return OPT.showWhen==="resting"?l==="rest":l!=="inst"}
 function isOpen(){if(OPT.showWhen==="anywhere")return OPT.shown;const c=cond();if(c!==lastCond){lastCond=c;peek=null}return peek!==null?peek:c}
@@ -158,12 +167,16 @@ function draw(){check();const n=now(),w=$("win");
  let list=cds.filter(c=>OPT.show[c.who]!==false&&(!OPT.readyOnly||c.ready<=n));
  list.sort(OPT.byChar?(a,b)=>(a.who===b.who?a.ready-b.ready:a.who<b.who?-1:1):(a,b)=>a.ready-b.ready||(a.who<b.who?-1:1));
  const rd=list.filter(c=>c.ready<=n).length;
- let h=`<div class="hd"><span class="ttl">Profession Cooldowns</span><span class="cnt">${rd?rd+" ready":""}</span><div class="tip"><b>Profession Cooldowns</b>Drag to move.<br>Right-click to close.</div></div>`;
+ const ic={min:'<svg viewBox="0 0 16 16"><rect x="2" y="7" width="12" height="2" fill="currentColor"/></svg>',x:'<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg>'};
+ let h=`<div class="hd" data-tip="<b>Profession Cooldowns</b>Drag to move. Right-click to close."><span class="ttl">Profession Cooldowns</span><span class="cnt">${rd?rd+" ready":""}</span><button class="hb" id="bmin" aria-label="Minimize">${ic.min}</button><button class="hb" id="bx" aria-label="Close">${ic.x}</button></div><div class="body" style="${OPT.height?`height:${OPT.height}px`:""}">`;
  if(!list.length)h+=`<div class="empty">${OPT.readyOnly?"Nothing ready.":"Nothing tracked yet. Log in on each crafter and open a profession."}</div>`;
  for(const c of list){const l=c.ready-n;
-  h+=`<div class="row"><span class="ic" style="background:${BG[c.ic]}">${SVG[c.ic]}</span><span class="nm"><span style="color:${CLS[c.cls]}">${esc(c.who)}</span>: ${esc(c.cd)}</span><span class="tm${l<=0?" r":""}">${fmt(l)}</span>`+
-   `<div class="tip"><b>${esc(c.cd)}</b><span style="color:${CLS[c.cls]}">${esc(c.who)}</span><br>${l>0?"<span>Ready at</span> "+at(l):"<span>Ready since</span> "+at(l)}</div></div>`}
- w.innerHTML=h+'<div class="pad"></div>';
+  const tip=`<b>${esc(c.cd)}</b><span style='color:${CLS[c.cls]}'>${esc(c.who)}</span><br>${l>0?"<span>Ready at</span> "+at(l):"<span>Ready since</span> "+at(l)}`;
+  h+=`<div class="row" data-tip="${tip}"><span class="ic" style="background:${BG[c.ic]}">${SVG[c.ic]}</span><span class="nm"><span style="color:${CLS[c.cls]}">${esc(c.who)}</span>: ${esc(c.cd)}</span><span class="tm${l<=0?" r":""}">${fmt(l)}</span></div>`}
+ const keep=w.querySelector(".body")?.scrollTop||0;
+ w.classList.toggle("min",OPT.min);w.style.translate=`${OPT.x}px ${-OPT.y}px`;
+ w.innerHTML=h+'</div><div class="pad"></div><div class="grip" title="Drag to resize"><i style="right:2px;bottom:2px"></i><i style="right:6px;bottom:2px"></i><i style="right:2px;bottom:6px"></i></div>';
+ w.querySelector(".body").scrollTop=keep;
  renderChat()}
 function renderChat(){$("chat").innerHTML=lines.map(t=>`<div><span class="cw">Cow</span> <span class="ab">Profession Cooldowns:</span> ${esc(t)}</div>`).join("")||'<div style="color:#666">Chat lines show up here.</div>'}
 const SOUNDS=["None","Cow Chime","Raid Warning","Ready Check","Bell Toll"];
@@ -184,10 +197,13 @@ const PAGE=[
   {k:"forget",t:"b",name:"Forget",desc:"Deletes this character's saved cooldowns. It comes back the next time you log in on it."}]],
  ["Window",[{k:"scale",t:"r",name:"Scale",min:.5,max:2,step:.05,unit:"%",desc:"How big the list is."},
   {k:"fs",t:"r",name:"Font Size",min:8,max:20,step:1,unit:"",desc:"Size of the names, times and title. Rows grow with it."},
-  {k:"width",t:"r",name:"Width",min:160,max:480,step:10,unit:"",desc:"How wide the list is. Long names are cut short to fit."}]],
+  {k:"width",t:"r",name:"Width",min:160,max:480,step:1,unit:"",desc:"How wide the list is. Long names are cut short to fit. The grip in the corner sets it too."},
+  {k:"height",t:"r",name:"Height",min:0,max:400,step:1,unit:"fit",tag:"new",desc:"How tall the list is. Fit = grows with the list. Set a height to scroll with the mouse wheel. The grip in the corner sets it too."},
+  {k:"x",t:"r",name:"X Offset",min:-200,max:200,step:1,unit:"",tag:"new",desc:"Moves the list left or right."},
+  {k:"y",t:"r",name:"Y Offset",min:-100,max:100,step:1,unit:"",tag:"new",desc:"Moves the list up or down."}]],
  ["Debug",[T("debug","Enable","Prints what the module reads and why, for bug reports.")]]];
 function val(o){if(o.k==="showc")return OPT.show[OPT.char]!==false;return OPT[o.k]}
-function shown(o){const v=val(o);return o.unit==="%"?Math.round(v*100)+"%":o.unit==="h"?(v?v+"h":"Off"):v}
+function shown(o){const v=val(o);return o.unit==="fit"?(v?v:"Fit"):o.unit==="%"?Math.round(v*100)+"%":o.unit==="h"?(v?v+"h":"Off"):v}
 function page(){let h="";
  for(const [sec,rows] of PAGE){h+=`<div class="sec">${sec}</div><div class="grid">`;
   for(const o of rows){const tag=o.tag?` <span class="new">${o.tag}</span>`:"",d=`<div class="d">${esc(o.desc)}</div>`;
@@ -212,6 +228,21 @@ $("ff").onclick=()=>{off+=H;draw()};$("ffd").onclick=()=>{off+=D;draw()};
 $("rst").onclick=()=>{off=0;t0=Date.now();reset();page()};
 $("tc").onchange=draw;$("loc").onchange=draw;
 $("pcd").onclick=()=>{const o=isOpen();if(OPT.showWhen==="anywhere")OPT.shown=!o;else peek=!o;draw()};
+const W=$("win"),TT=$("tt"),ST=document.querySelector(".stage");
+W.addEventListener("click",e=>{if(e.target.closest("#bx")){$("pcd").click()}else if(e.target.closest("#bmin")){OPT.min=!OPT.min;draw()}});
+W.addEventListener("mouseover",e=>{const t=e.target.closest("[data-tip]");if(!t||e.target.closest(".hb")){TT.style.display="none";return}
+ TT.innerHTML=t.dataset.tip;TT.style.display="block";const sr=ST.getBoundingClientRect(),wr=W.getBoundingClientRect(),tr=t.getBoundingClientRect();
+ let left=wr.right-sr.left+8;if(left+TT.offsetWidth>sr.width)left=Math.max(4,wr.left-sr.left-TT.offsetWidth-8);
+ if(left<4||wr.left-sr.left-TT.offsetWidth-8<0&&wr.right-sr.left+8+TT.offsetWidth>sr.width){left=Math.max(4,tr.left-sr.left);TT.style.top=(tr.bottom-sr.top+4)+"px"}else TT.style.top=(tr.top-sr.top)+"px";
+ TT.style.left=left+"px"});
+W.addEventListener("mouseleave",()=>TT.style.display="none");
+let drag=null;
+W.addEventListener("pointerdown",e=>{if(!e.target.closest(".grip"))return;e.preventDefault();const b=W.querySelector(".body");
+ drag={x:e.clientX,y:e.clientY,w:OPT.width,h:OPT.height||b.offsetHeight};W.setPointerCapture(e.pointerId)});
+W.addEventListener("pointermove",e=>{if(!drag)return;const s=OPT.scale;
+ OPT.width=Math.round(Math.min(480,Math.max(160,drag.w+(e.clientX-drag.x)/s)));OPT.height=Math.round(Math.min(400,Math.max(40,drag.h+(e.clientY-drag.y)/s)));
+ W.style.setProperty("--w",OPT.width+"px");W.querySelector(".body").style.height=OPT.height+"px"});
+W.addEventListener("pointerup",()=>{if(drag){drag=null;page();draw()}});
 $("win").addEventListener("contextmenu",e=>{if(!e.target.closest(".hd"))return;e.preventDefault();$("pcd").click()});$("acc").onchange=draw;
 reset();page();
 let tick;const arm=()=>{clearTimeout(tick);tick=setTimeout(()=>{draw();arm()},60000-(Date.now()-t0)%60000)};arm();
