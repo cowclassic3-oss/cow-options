@@ -47,6 +47,7 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 .tip b{color:var(--gold);font-weight:600;display:block}.tip span{color:#9a9aa8}
 .hd:hover .tip,.row:hover .tip{display:block}
 @media(max-width:560px){.tip{left:auto;right:0;top:100%}}
+.closed{display:none;color:#666;font:13px "Roboto Condensed",sans-serif;padding:20px 0;width:240px;text-align:center}
 .chat{font-family:"Roboto Condensed",sans-serif;font-size:13px;background:rgba(0,0,0,.45);border-radius:4px;padding:6px 8px;width:min(100%,420px);align-self:flex-end;min-height:62px}
 .chat div{color:#fff}.chat .cw{color:#ff3333}.chat .ab{color:var(--soft)}
 .opt{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 14px 12px}
@@ -75,12 +76,14 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 <div class="wrap">
 <div class="top"><span class="tag">Mockup for review, not shipped</span></div>
 <h1>Profession Cooldowns</h1>
-<p class="lead">The /pcd list as it would sit on your screen, with the changes the review council asked for. Hover a row or the title. Fast-forward to watch a cooldown come ready.</p>
+<p class="lead">The /pcd list as it would sit on your screen, with the changes the review council asked for. Right-click the title or press /pcd to close it. Hover a row or the title. Fast-forward to watch a cooldown come ready.</p>
 
 <div class="ctl">
 <button class="btn pri" id="ff">+1 hour</button>
 <button class="btn" id="ffd">+1 day</button>
 <button class="btn" id="rst">Reset</button>
+<button class="btn" id="pcd">/pcd</button>
+<label>You are <select id="loc"><option value="world">Out in the world</option><option value="rest">Resting in a city or inn</option><option value="inst">In a dungeon</option></select></label>
 <label>Title <select id="tc"><option value="accent">Theme colour</option><option value="gold" selected>Gold</option></select></label>
 <label>Theme <select id="acc"><option value="#A3ACFF">Periwinkle</option><option value="#FF8080">Crimson</option><option value="#74EBBB">Emerald</option><option value="#86DEFF">Ice</option></select></label>
 </div>
@@ -88,6 +91,7 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 <div class="stage">
 <div class="toast" id="toast"></div>
 <div class="win" id="win"></div>
+<div class="closed" id="closed">List closed. Type /pcd to open it.</div>
 <div class="chat" id="chat"></div>
 </div>
 <p class="note">Sample characters. Times are in your local clock; the game uses server time. The list redraws once a minute and only while it's open.</p>
@@ -101,7 +105,9 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 <div class="q"><b>1. Title colour</b><p>Your screenshot has a gold title. Other Cow panels use the theme colour. Try both with the Title picker above.</p></div>
 <div class="q"><b>2. Sound on or off at first</b><p>The README says sounds stay quiet until you turn them on, so this mockup starts the Sound picker on None. The chime is the main point of the module, so an exception may be worth it.</p></div>
 <div class="q"><b>3. Remind Early</b><p>New slider: sounds up to 6 hours before a cooldown is ready, so you can log over to the alt in time. Default 0.</p></div>
-<div class="q"><b>4. Glance without opening</b><p>For later: put the soonest cooldowns in the Cow minimap tooltip. Not in this build.</p></div>
+<div class="q"><b>4. Show dropdown</b><p>New, from EllesmereUI's list: Anywhere, While Resting, Outside Instances. Try it with "You are" and /pcd above. Left out: Mouseover (needs polling), Never (closing does that), combat (Hide in Combat covers it), group, mounted and target (no use for a profession list). The council split on one more entry, When One Is Ready: it costs nothing to run, but with a few alts something is nearly always ready, so it acts like Anywhere. Want it?</p></div>
+<div class="q"><b>5. Current Character Only</b><p>New switch, off by default. On: you only hear a cooldown when you're on the character who has it, including at login on that alt ("Ready while you were away: Transmute"). The others still show in the list. Saved for the whole account, so one profile can't silence another character's alert.</p></div>
+<div class="q"><b>6. Later</b><p>Soonest cooldowns in the Cow minimap tooltip; shift-click a row to link it; your character first when grouped.</p></div>
 </div>
 </div>
 
@@ -123,7 +129,10 @@ const START=[
  {who:"Poohc Fake",cls:"WARLOCK",cd:"Salt Shaker",ic:"salt",left:16*H+37*60,full:71*H},
  {who:"Moocow",cls:"MAGE",cd:"Transmute",ic:"flask",left:41*60,full:47*H},
  {who:"Moocow",cls:"MAGE",cd:"Dedicated Study",ic:"book",left:19*H+4*60,full:23*H}];
-const OPT={sound:"None",early:0,chat:true,login:true,wait:true,readyOnly:false,byChar:false,hideCombat:true,scale:1,fs:12,width:240,char:"Poohc Fake",show:{}};
+const OPT={showWhen:"anywhere",mine:false,shown:true,sound:"None",early:0,chat:true,login:true,wait:true,readyOnly:false,byChar:false,hideCombat:true,scale:1,fs:12,width:240,char:"Poohc Fake",show:{}};
+let peek=null,lastCond=null;
+function cond(){const l=$("loc").value;return OPT.showWhen==="resting"?l==="rest":l!=="inst"}
+function isOpen(){if(OPT.showWhen==="anywhere")return OPT.shown;const c=cond();if(c!==lastCond){lastCond=c;peek=null}return peek!==null?peek:c}
 let cds,t0=Date.now(),off=0,lines=[];
 const now=()=>Math.floor((Date.now()-t0)/1000)+off;
 function reset(){const n=now();cds=START.map(c=>({...c,ready:n+c.left,told:c.left<=0}));lines=[];draw()}
@@ -133,14 +142,16 @@ function at(s){const t=new Date(Date.now()+(s)*1000);return t.toLocaleDateString
 function esc(s){return String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2600)}
 function check(){const n=now(),due=[];
- for(const c of cds){if(OPT.show[c.who]===false)continue;const lead=OPT.early*H;
+ for(const c of cds){if(OPT.show[c.who]===false||(OPT.mine&&c.who!=="Poohc Cat"))continue;const lead=OPT.early*H;
   if(!c.told&&c.ready-lead<=n){c.told=true;due.push(c)}}
  if(!due.length)return;
  if(OPT.sound!=="None")toast("♪ "+OPT.sound);
- if(OPT.chat){const p=due.slice(0,6).map(c=>`${c.cd} (${c.who})`);
+ if(OPT.chat){const p=due.slice(0,6).map(c=>OPT.mine?c.cd:`${c.cd} (${c.who})`);
   const more=due.length>6?`, and ${due.length-6} more`:"";
   lines.push((OPT.early&&due.some(c=>c.ready>n)?"Soon: ":"Ready: ")+p.join(", ")+more);lines=lines.slice(-3)}}
 function draw(){check();const n=now(),w=$("win");
+ if(!isOpen()){w.style.display="none";$("closed").style.display="block";renderChat();return}
+ w.style.display="";$("closed").style.display="none";
  w.style.setProperty("--w",OPT.width+"px");w.style.setProperty("--s",OPT.scale);w.style.setProperty("--fs",OPT.fs+"px");
  w.style.setProperty("--title",$("tc").value==="gold"?"var(--gold)":$("acc").value);
  let list=cds.filter(c=>OPT.show[c.who]!==false&&(!OPT.readyOnly||c.ready<=n));
@@ -152,18 +163,21 @@ function draw(){check();const n=now(),w=$("win");
   h+=`<div class="row"><span class="ic" style="background:${BG[c.ic]}">${SVG[c.ic]}</span><span class="nm"><span style="color:${CLS[c.cls]}">${esc(c.who)}</span>: ${esc(c.cd)}</span><span class="tm${l<=0?" r":""}">${fmt(l)}</span>`+
    `<div class="tip"><b>${esc(c.cd)}</b><span style="color:${CLS[c.cls]}">${esc(c.who)}</span><br>${l>0?"<span>Ready at</span> "+at(l):"<span>Ready since</span> "+at(l)}</div></div>`}
  w.innerHTML=h+'<div class="pad"></div>';
- $("chat").innerHTML=lines.map(t=>`<div><span class="cw">Cow</span> <span class="ab">Profession Cooldowns:</span> ${esc(t)}</div>`).join("")||'<div style="color:#666">Chat lines show up here.</div>'}
+ renderChat()}
+function renderChat(){$("chat").innerHTML=lines.map(t=>`<div><span class="cw">Cow</span> <span class="ab">Profession Cooldowns:</span> ${esc(t)}</div>`).join("")||'<div style="color:#666">Chat lines show up here.</div>'}
 const SOUNDS=["None","Cow Chime","Raid Warning","Ready Check","Bell Toll"];
 const T=(k,name,desc,tag)=>({k,t:"t",name,desc,tag});
 const PAGE=[
- ["Alerts",[{k:"sound",t:"s",name:"Sound",desc:"Plays when one of your characters has a cooldown ready. Picking one plays it. None = silent.",tag:"one picker"},
+ ["Alerts",[{k:"sound",t:"s",name:"Sound",desc:"Plays when a cooldown is ready. Picking one plays it. None = silent.",tag:"one picker"},
   {k:"early",t:"r",name:"Remind Early",min:0,max:6,step:.5,unit:"h",desc:"Sounds this long before a cooldown is ready. 0 = when it's ready.",tag:"new"},
+  T("mine","Current Character Only","Alerts only for the character you're playing. The others still show in the list.","new"),
   T("chat","Chat Line","Names which cooldown is ready and who has it, in chat."),
   T("login","Login Summary","When you log in, tells you what came up while you were away.","renamed"),
   T("wait","Wait Out Combat","Holds the sound and chat line until your fight ends.")]],
- ["List",[T("readyOnly","Ready Only","Shows only cooldowns that are ready."),
-  T("byChar","Group by Character","Keeps each character's cooldowns together. Off = the soonest first."),
-  T("hideCombat","Hide in Combat","Hides the list while you fight. It comes back after.")]],
+ ["List",[{k:"showWhen",t:"w",name:"Show",tag:"new",desc:"Where the list shows by itself. Anywhere = open until you close it. Otherwise /pcd opens or closes it until you next arrive or leave."},
+  T("hideCombat","Hide in Combat","Hides the list while you fight. It comes back after."),
+  T("readyOnly","Ready Only","Shows only cooldowns that are ready."),
+  T("byChar","Group by Character","Keeps each character's cooldowns together. Off = the soonest first.")]],
  ["Characters",[{k:"char",t:"c",name:"Character",desc:"Pick a character to hide from the list or forget."},
   {k:"showc",t:"t",name:"Show in List",desc:"Off = this character's cooldowns leave the list and make no sound.",tag:"renamed"},
   {k:"forget",t:"b",name:"Forget",desc:"Deletes this character's saved cooldowns. It comes back the next time you log in on it."}]],
@@ -178,6 +192,7 @@ function page(){let h="";
   for(const o of rows){const tag=o.tag?` <span class="new">${o.tag}</span>`:"",d=`<div class="d">${esc(o.desc)}</div>`;
    if(o.t==="t")h+=`<div class="o${val(o)?" on":""}" data-k="${o.k}"><span class="sw"></span>${o.name}${tag}${d}</div>`;
    else if(o.t==="s")h+=`<div class="o">${o.name}${tag} <select data-k="${o.k}">${SOUNDS.map(s=>`<option${s===OPT.sound?" selected":""}>${s}</option>`).join("")}</select>${d}</div>`;
+   else if(o.t==="w")h+=`<div class="o">${o.name}${tag} <select data-k="showWhen">${[["anywhere","Anywhere"],["resting","While Resting"],["world","Outside Instances"]].map(([v,l])=>`<option value="${v}"${v===OPT.showWhen?" selected":""}>${l}</option>`).join("")}</select>${d}</div>`;
    else if(o.t==="c")h+=`<div class="o">${o.name} <select data-k="char">${[...new Set(cds.map(c=>c.who))].map(s=>`<option${s===OPT.char?" selected":""}>${esc(s)}</option>`).join("")}</select>${d}</div>`;
    else if(o.t==="b")h+=`<div class="o"><button class="btn" data-b="forget">${o.name}</button>${d}</div>`;
    else h+=`<div class="o">${o.name}${tag} <input type="range" data-k="${o.k}" min="${o.min}" max="${o.max}" step="${o.step}" value="${val(o)}"><span class="v">${shown(o)}</span>${d}</div>`}
@@ -187,13 +202,16 @@ $("opt").addEventListener("click",e=>{const b=e.target.closest("[data-b]");
  if(b){const who=OPT.char;if(who==="Poohc Cat"){toast("You're on Poohc Cat. Log in on another character first.");return}
   cds=cds.filter(c=>c.who!==who);OPT.char="Poohc Cat";toast(`Forgot ${who}'s cooldowns.`);page();draw();return}
  const r=e.target.closest(".o[data-k]");if(!r)return;const k=r.dataset.k;
+ if(k==="mine"&&OPT.mine){const n=now();for(const c of cds)if(c.ready<=n)c.told=true}
  if(k==="showc")OPT.show[OPT.char]=OPT.show[OPT.char]===false;else OPT[k]=!OPT[k];page();draw()});
 $("opt").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;
  if(e.target.type==="range"){OPT[k]=+e.target.value;e.target.nextElementSibling.textContent=shown({k,unit:PAGE.flatMap(s=>s[1]).find(o=>o.k===k).unit});draw();return}
- OPT[k]=e.target.value;if(k==="sound"&&OPT.sound!=="None")toast("♪ "+OPT.sound);page();draw()});
+ OPT[k]=e.target.value;if(k==="showWhen"){peek=null;lastCond=null}if(k==="sound"&&OPT.sound!=="None")toast("♪ "+OPT.sound);page();draw()});
 $("ff").onclick=()=>{off+=H;draw()};$("ffd").onclick=()=>{off+=D;draw()};
 $("rst").onclick=()=>{off=0;t0=Date.now();reset();page()};
-$("tc").onchange=draw;$("acc").onchange=draw;
+$("tc").onchange=draw;$("loc").onchange=draw;
+$("pcd").onclick=()=>{const o=isOpen();if(OPT.showWhen==="anywhere")OPT.shown=!o;else peek=!o;draw()};
+$("win").addEventListener("contextmenu",e=>{if(!e.target.closest(".hd"))return;e.preventDefault();$("pcd").click()});$("acc").onchange=draw;
 reset();page();
 let tick;const arm=()=>{clearTimeout(tick);tick=setTimeout(()=>{draw();arm()},60000-(Date.now()-t0)%60000)};arm();
 }
