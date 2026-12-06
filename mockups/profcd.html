@@ -116,6 +116,7 @@ h2{font-size:17px;margin:26px 0 8px;font-weight:600}
 <div class="q done"><b>Decided: Remind Early</b><p>Slider under Alerts, Off to 6 hours, default Off. The line says "Soon:" instead of "Ready:" when it fires early.</p></div>
 <div class="q done"><b>Decided: Show dropdown</b><p>Anywhere, While Resting, Outside Instances. Try it with "You are" and /pcd above. /pcd and the X override it until you next arrive or leave. When One Is Ready is left out. Also left out: Mouseover (needs polling), Never (closing does that), combat (Hide in Combat covers it), group, mounted and target.</p></div>
 <div class="q done"><b>Decided: Current Character Only</b><p>Switch, off by default. On: you only hear a cooldown when you're on the character who has it, including at login on that alt ("Ready while you were away: Transmute"). The others still show in the list. Saved for the whole account.</p></div>
+<div class="q"><b>Stop tracking a cooldown</b><p>Right-click a row to stop tracking that cooldown on every character (say, Snowmaster 9000). Turn it back on under Cooldowns in the options, which lists every cooldown, including ones you've never had. Its saved times come back, and an old ready time doesn't chime. While it's off it costs nothing: it isn't read and isn't listened for.</p></div>
 <div class="q"><b>Window controls, like your other Cow windows</b><p>Close X and minimize in the title bar, a resize grip in the bottom-right corner, and Width, Height, X Offset and Y Offset under Window. Minimize keeps the title and the "ready" count. Height on Fit grows with the list; drag the grip or set a height to scroll with the mouse wheel. All of it is saved. Try the grip, the minus and the X above.</p></div>
 <div class="q"><b>Later</b><p>Soonest cooldowns in the Cow minimap tooltip; shift-click a row to link it; your character first when grouped.</p></div>
 </div>
@@ -129,8 +130,9 @@ const SVG={
 flask:'<svg viewBox="0 0 16 16"><path d="M6 1h4v1H9v4l4 7c.5 1-.2 2-1 2H4c-.8 0-1.5-1-1-2l4-7V2H6z" fill="#e9d36b"/><path d="M4.5 11h7l1 2c.3.6 0 1-.6 1H4.1c-.6 0-.9-.4-.6-1z" fill="#c03a2b"/></svg>',
 cloth:'<svg viewBox="0 0 16 16"><path d="M2 4c3-2 9-2 12 0v8c-3 2-9 2-12 0z" fill="#d8dcf0"/><path d="M2 7c3 2 9 2 12 0" stroke="#8890b8" fill="none"/></svg>',
 salt:'<svg viewBox="0 0 16 16"><rect x="4" y="5" width="8" height="10" rx="2" fill="#c9c9c9"/><rect x="5" y="1" width="6" height="5" rx="1" fill="#8a6a3a"/><circle cx="7" cy="3" r=".7"/><circle cx="9" cy="3" r=".7"/></svg>',
+snow:'<svg viewBox="0 0 16 16"><path d="M8 1v14M2 4.5l12 7M14 4.5l-12 7" stroke="#bfe6ff" stroke-width="1.6"/></svg>',
 book:'<svg viewBox="0 0 16 16"><path d="M2 3h5c1 0 1 1 1 1v10s0-1-1-1H2z" fill="#7a4ac0"/><path d="M14 3H9c-1 0-1 1-1 1v10s0-1 1-1h5z" fill="#9b6be0"/></svg>'};
-const BG={flask:"#3b2a12",cloth:"#1f2236",salt:"#2a2a2a",book:"#24163a"};
+const BG={snow:"#14283a",flask:"#3b2a12",cloth:"#1f2236",salt:"#2a2a2a",book:"#24163a"};
 const H=3600,D=86400;
 const START=[
  {who:"Poohc Cat",cls:"DRUID",cd:"Transmute",ic:"flask",left:0,full:47*H},
@@ -138,8 +140,9 @@ const START=[
  {who:"Poohc Fake",cls:"WARLOCK",cd:"Mooncloth",ic:"cloth",left:2*D+16*H+32*60,full:95*H},
  {who:"Poohc Fake",cls:"WARLOCK",cd:"Salt Shaker",ic:"salt",left:16*H+37*60,full:71*H},
  {who:"Moocow",cls:"MAGE",cd:"Transmute",ic:"flask",left:41*60,full:47*H},
+ {who:"Moocow",cls:"MAGE",cd:"Snowmaster 9000",ic:"snow",left:7*H+12*60,full:24*H},
  {who:"Moocow",cls:"MAGE",cd:"Dedicated Study",ic:"book",left:19*H+4*60,full:23*H}];
-const OPT={height:0,x:0,y:0,min:false,showWhen:"anywhere",mine:false,shown:true,sound:"None",early:0,chat:true,login:true,wait:true,readyOnly:false,byChar:false,hideCombat:true,scale:1,fs:12,width:240,char:"Poohc Fake",show:{}};
+const OPT={off:{},height:0,x:0,y:0,min:false,showWhen:"anywhere",mine:false,shown:true,sound:"None",early:0,chat:true,login:true,wait:true,readyOnly:false,byChar:false,hideCombat:true,scale:1,fs:12,width:240,char:"Poohc Fake",show:{}};
 let peek=null,lastCond=null;
 function cond(){const l=$("loc").value;return OPT.showWhen==="resting"?l==="rest":l!=="inst"}
 function isOpen(){if(OPT.showWhen==="anywhere")return OPT.shown;const c=cond();if(c!==lastCond){lastCond=c;peek=null}return peek!==null?peek:c}
@@ -152,7 +155,7 @@ function at(s){const t=new Date(Date.now()+(s)*1000);return t.toLocaleDateString
 function esc(s){return String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2600)}
 function check(){const n=now(),due=[];
- for(const c of cds){if(OPT.show[c.who]===false||(OPT.mine&&c.who!=="Poohc Cat"))continue;const lead=OPT.early*H;
+ for(const c of cds){if(OPT.off[c.cd]||OPT.show[c.who]===false||(OPT.mine&&c.who!=="Poohc Cat"))continue;const lead=OPT.early*H;
   if(!c.told&&c.ready-lead<=n){c.told=true;due.push(c)}}
  if(!due.length)return;
  if(OPT.sound!=="None")toast("♪ "+OPT.sound);
@@ -164,15 +167,15 @@ function draw(){check();const n=now(),w=$("win");
  w.style.display="";$("closed").style.display="none";
  w.style.setProperty("--w",OPT.width+"px");w.style.setProperty("--s",OPT.scale);w.style.setProperty("--fs",OPT.fs+"px");
  w.style.setProperty("--title",$("tc").value==="gold"?"var(--gold)":$("acc").value);
- let list=cds.filter(c=>OPT.show[c.who]!==false&&(!OPT.readyOnly||c.ready<=n));
+ let list=cds.filter(c=>!OPT.off[c.cd]&&OPT.show[c.who]!==false&&(!OPT.readyOnly||c.ready<=n));
  list.sort(OPT.byChar?(a,b)=>(a.who===b.who?a.ready-b.ready:a.who<b.who?-1:1):(a,b)=>a.ready-b.ready||(a.who<b.who?-1:1));
  const rd=list.filter(c=>c.ready<=n).length;
  const ic={min:'<svg viewBox="0 0 16 16"><rect x="2" y="7" width="12" height="2" fill="currentColor"/></svg>',x:'<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg>'};
  let h=`<div class="hd" data-tip="<b>Profession Cooldowns</b>Drag to move. Right-click to close."><span class="ttl">Profession Cooldowns</span><span class="cnt">${rd?rd+" ready":""}</span><button class="hb" id="bmin" aria-label="Minimize">${ic.min}</button><button class="hb" id="bx" aria-label="Close">${ic.x}</button></div><div class="body" style="${OPT.height?`height:${OPT.height}px`:""}">`;
  if(!list.length)h+=`<div class="empty">${OPT.readyOnly?"Nothing ready.":"Nothing tracked yet. Log in on each crafter and open a profession."}</div>`;
  for(const c of list){const l=c.ready-n;
-  const tip=`<b>${esc(c.cd)}</b><span style='color:${CLS[c.cls]}'>${esc(c.who)}</span><br>${l>0?"<span>Ready at</span> "+at(l):"<span>Ready since</span> "+at(l)}`;
-  h+=`<div class="row" data-tip="${tip}"><span class="ic" style="background:${BG[c.ic]}">${SVG[c.ic]}</span><span class="nm"><span style="color:${CLS[c.cls]}">${esc(c.who)}</span>: ${esc(c.cd)}</span><span class="tm${l<=0?" r":""}">${fmt(l)}</span></div>`}
+  const tip=`<b>${esc(c.cd)}</b><span style='color:${CLS[c.cls]}'>${esc(c.who)}</span><br>${l>0?"<span>Ready at</span> "+at(l):"<span>Ready since</span> "+at(l)}<br><span>Right-click to stop tracking.</span>`;
+  h+=`<div class="row" data-cd="${esc(c.cd)}" data-tip="${tip}"><span class="ic" style="background:${BG[c.ic]}">${SVG[c.ic]}</span><span class="nm"><span style="color:${CLS[c.cls]}">${esc(c.who)}</span>: ${esc(c.cd)}</span><span class="tm${l<=0?" r":""}">${fmt(l)}</span></div>`}
  const keep=w.querySelector(".body")?.scrollTop||0;
  w.classList.toggle("min",OPT.min);w.style.translate=`${OPT.x}px ${-OPT.y}px`;
  w.innerHTML=h+'</div><div class="pad"></div><div class="grip" title="Drag to resize"><i style="right:2px;bottom:2px"></i><i style="right:6px;bottom:2px"></i><i style="right:2px;bottom:6px"></i></div>';
@@ -195,6 +198,7 @@ const PAGE=[
  ["Characters",[{k:"char",t:"c",name:"Character",desc:"Pick a character to hide from the list or forget."},
   {k:"showc",t:"t",name:"Show in List",desc:"Off = this character's cooldowns leave the list and make no sound.",tag:"renamed"},
   {k:"forget",t:"b",name:"Forget",desc:"Deletes this character's saved cooldowns. It comes back the next time you log in on it."}]],
+ ["Cooldowns",["Transmute","Mooncloth","Salt Shaker","Snowmaster 9000","Dedicated Study"].map(n=>({k:"off:"+n,t:"t",name:n,tag:"new",desc:`Off = no character's ${n} shows in the list or makes a sound.`}))],
  ["Window",[{k:"scale",t:"r",name:"Scale",min:.5,max:2,step:.05,unit:"%",desc:"How big the list is."},
   {k:"fs",t:"r",name:"Font Size",min:8,max:20,step:1,unit:"",desc:"Size of the names, times and title. Rows grow with it."},
   {k:"width",t:"r",name:"Width",min:160,max:480,step:1,unit:"",desc:"How wide the list is. Long names are cut short to fit. The grip in the corner sets it too."},
@@ -202,7 +206,7 @@ const PAGE=[
   {k:"x",t:"r",name:"X Offset",min:-200,max:200,step:1,unit:"",tag:"new",desc:"Moves the list left or right."},
   {k:"y",t:"r",name:"Y Offset",min:-100,max:100,step:1,unit:"",tag:"new",desc:"Moves the list up or down."}]],
  ["Debug",[T("debug","Enable","Prints what the module reads and why, for bug reports.")]]];
-function val(o){if(o.k==="showc")return OPT.show[OPT.char]!==false;return OPT[o.k]}
+function val(o){if(o.k.startsWith("off:"))return !OPT.off[o.k.slice(4)];if(o.k==="showc")return OPT.show[OPT.char]!==false;return OPT[o.k]}
 function shown(o){const v=val(o);return o.unit==="fit"?(v?v:"Fit"):o.unit==="%"?Math.round(v*100)+"%":o.unit==="h"?(v?v+"h":"Off"):v}
 function page(){let h="";
  for(const [sec,rows] of PAGE){h+=`<div class="sec">${sec}</div><div class="grid">`;
@@ -220,6 +224,7 @@ $("opt").addEventListener("click",e=>{const b=e.target.closest("[data-b]");
   cds=cds.filter(c=>c.who!==who);OPT.char="Poohc Cat";toast(`Forgot ${who}'s cooldowns.`);page();draw();return}
  const r=e.target.closest(".o[data-k]");if(!r)return;const k=r.dataset.k;
  if(k==="mine"&&OPT.mine){const n=now();for(const c of cds)if(c.ready<=n)c.told=true}
+ if(k.startsWith("off:")){const n=k.slice(4);if(OPT.off[n]){const t=now();for(const c of cds)if(c.cd===n&&c.ready<=t)c.told=true;delete OPT.off[n]}else OPT.off[n]=true;page();draw();return}
  if(k==="showc")OPT.show[OPT.char]=OPT.show[OPT.char]===false;else OPT[k]=!OPT[k];page();draw()});
 $("opt").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;
  if(e.target.type==="range"){OPT[k]=+e.target.value;e.target.nextElementSibling.textContent=shown({k,unit:PAGE.flatMap(s=>s[1]).find(o=>o.k===k).unit});draw();return}
@@ -243,7 +248,7 @@ W.addEventListener("pointermove",e=>{if(!drag)return;const s=OPT.scale;
  OPT.width=Math.round(Math.min(480,Math.max(160,drag.w+(e.clientX-drag.x)/s)));OPT.height=Math.round(Math.min(400,Math.max(40,drag.h+(e.clientY-drag.y)/s)));
  W.style.setProperty("--w",OPT.width+"px");W.querySelector(".body").style.height=OPT.height+"px"});
 W.addEventListener("pointerup",()=>{if(drag){drag=null;page();draw()}});
-$("win").addEventListener("contextmenu",e=>{if(!e.target.closest(".hd"))return;e.preventDefault();$("pcd").click()});$("acc").onchange=draw;
+$("win").addEventListener("contextmenu",e=>{const r=e.target.closest(".row");if(r){e.preventDefault();OPT.off[r.dataset.cd]=true;lines.push(`Stopped tracking ${r.dataset.cd}. Turn it back on under Cooldowns in the options.`);lines=lines.slice(-3);TT.style.display="none";page();draw();return}if(!e.target.closest(".hd"))return;e.preventDefault();$("pcd").click()});$("acc").onchange=draw;
 reset();page();
 let tick;const arm=()=>{clearTimeout(tick);tick=setTimeout(()=>{draw();arm()},60000-(Date.now()-t0)%60000)};arm();
 }
